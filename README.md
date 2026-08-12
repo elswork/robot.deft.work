@@ -13,9 +13,9 @@ Toda la información del proyecto está organizada en los siguientes documentos 
 ## Objetivo Principal
 Crear una plataforma robótica de bajo costo y fácil de ensamblar que sirva como base móvil para un smartphone. El smartphone actuará como los "ojos" y/o "cerebro" de alto nivel (procesamiento de imágenes, telepresencia, etc.), mientras que el ESP32-S3 se encarga del control de bajo nivel (motores y batería) comunicándose vía Bluetooth (BLE) o Wi-Fi.
 
-## Prototipo Conceptual
+## Prototipo Conceptual (V2 - Con Carga Inalámbrica)
 
-![Visión general del prototipo](docs/images/robot_prototype_overview.jpg)
+![Visión general del prototipo v2](docs/images/robot_v2_overview.jpg)
 
-![Detalle cercano del prototipo](docs/images/robot_prototype_close.jpg)
+![Detalle cercano del prototipo v2](docs/images/robot_v2_close.jpg)
 

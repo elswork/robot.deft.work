@@ -9,9 +9,18 @@ Este documento detalla los componentes necesarios para construir el robot de for
 | **ESP32-S3** | Placa de desarrollo microcontrolador (WROOM o NodeMCU). Ofrece Wi-Fi, BLE y suficientes pines I/O. | 1 | $5 - $8 |
 | **Driver de Motor L298N** | Controlador dual de puente H. Necesitaremos 2 módulos (usaremos 3 canales de los 4 disponibles) para controlar 3 motores DC. | 2 | $3 - $5 |
 | **Módulo LM2596** | Regulador de voltaje Step-Down. Para bajar el voltaje de las baterías a 5V seguros para el ESP32. | 1 | $1 - $2 |
-| **Baterías 18650** | Baterías de iones de litio (3.7V nominal). Se recomiendan 2 o 3 en serie (7.4V - 11.1V). | 2 - 3 | $6 - $10 |
-| **Portapilas 18650** | Soporte para conectar las baterías en serie. | 1 | $1 |
+| **Baterías 18650** | Baterías de iones de litio (3.7V nominal). Usaremos 2 en serie (7.4V) que es perfecto para peso y potencia. | 2 | $6 - $10 |
+| **Portapilas 18650** | Soporte para conectar las 2 baterías en serie (2S). | 1 | $1 |
 | **Interruptor** | Para encendido y apagado general del robot. | 1 | $1 |
+
+## Sistema de Carga Inalámbrica (Nuevo)
+
+Para hacer el robot completamente autónomo en su recarga, añadimos estos módulos:
+
+| Componente | Descripción | Cantidad | Precio Aprox. |
+| :--- | :--- | :--- | :--- |
+| **Receptor Qi 5V** | Bobina receptora de carga inalámbrica (estándar Qi). Suele dar 5V a 1A o 2A. | 1 | $4 - $6 |
+| **Módulo Cargador Boost 2S (5V a 8.4V)** | Módulo (ej. HX-2S o basado en CR8262) que toma los 5V del receptor Qi y los eleva (Boost) a 8.4V para cargar el pack 2S. | 1 | $2 - $4 |
 
 ## Mecánica y Motores
 
@@ -23,14 +32,19 @@ Este documento detalla los componentes necesarios para construir el robot de for
 | **Chasis Circular** | Base donde montar todo (Acrílico, MDF, o impresión 3D). | 1 | Variable |
 | **Soporte para Móvil** | Soporte genérico para sujetar el smartphone en la parte superior. | 1 | $2 - $5 |
 
-## Diagrama de Alimentación (Lógico)
+## Diagrama de Alimentación y Carga (Lógico)
 
-1.  **Baterías (7.4V - 11.1V)** -> Conectadas a:
-    *   Entrada de potencia (12V) de los Drivers L298N.
+**Circuito de Carga:**
+1.  **Bobina Receptora Qi** (Recibe energía de una base estándar) -> Saca **5V**.
+2.  **Módulo Cargador Boost 2S** -> Recibe 5V, saca **8.4V** controlados.
+3.  **Baterías (2x 18650 en serie)** -> Se cargan con los 8.4V del módulo.
+
+**Circuito de Potencia del Robot:**
+1.  **Baterías (7.4V nominal)** -> Conectadas a través de un **Interruptor** a:
+    *   Entrada de potencia (12V/VCC) de los Drivers L298N (para alimentar motores).
     *   Entrada IN+ del regulador LM2596.
 2.  **LM2596 (Salida ajustada a 5V)** -> Conectado a:
-    *   Pin VIN/5V del ESP32-S3.
-3.  **ESP32-S3 (3.3V)** -> Conectado a:
-    *   No alimentar potencia desde aquí, solo usar pines GND en común con todo el sistema.
+    *   Pin VIN o 5V del ESP32-S3.
+3.  **ESP32-S3** -> Sus pines de tierra (GND) unidos a la tierra común.
 
 *Nota: Es crucial unir todas las tierras (GND) del sistema: baterías, ESP32, L298N y LM2596.*

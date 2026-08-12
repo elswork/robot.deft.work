@@ -1,4 +1,17 @@
 #include <Arduino.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include <BLE2902.h>
+
+// UUIDs genéricos para el servicio BLE (pueden generarse otros si se desea)
+#define SERVICE_UUID        "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
+#define CHARACTERISTIC_UUID "beb5483e-36e1-4688-b7f5-ea07361b26a8"
+
+bool deviceConnected = false;
+
+// Prototipo de la función cinemática
+void calculateKinematics(float vx, float vy, float w);
 
 /**
  * Robot Omniwheel 3 Ruedas - Firmware Base
@@ -29,6 +42,44 @@ float target_vx = 0.0;
 float target_vy = 0.0;
 float target_w = 0.0;
 
+class MyServerCallbacks: public BLEServerCallbacks {
+    void onConnect(BLEServer* pServer) {
+      deviceConnected = true;
+      Serial.println("Cliente BLE Conectado desde Flutter!");
+    };
+    void onDisconnect(BLEServer* pServer) {
+      deviceConnected = false;
+      Serial.println("Cliente BLE Desconectado! Frenando motores...");
+      // Parada de emergencia si se pierde la conexión
+      target_vx = 0; target_vy = 0; target_w = 0;
+      calculateKinematics(0, 0, 0);
+      
+      // Reiniciar el anuncio para que se pueda reconectar
+      pServer->startAdvertising(); 
+    }
+};
+
+class MyCallbacks: public BLECharacteristicCallbacks {
+    void onWrite(BLECharacteristic *pCharacteristic) {
+      String value = pCharacteristic->getValue().c_str();
+
+      if (value.length() > 0) {
+        // Esperamos un string con formato: "Vx,Vy,W" (ej: "0.5,-1.0,0.0")
+        int firstComma = value.indexOf(',');
+        int secondComma = value.indexOf(',', firstComma + 1);
+        
+        if (firstComma > 0 && secondComma > 0) {
+          target_vx = value.substring(0, firstComma).toFloat();
+          target_vy = value.substring(firstComma + 1, secondComma).toFloat();
+          target_w = value.substring(secondComma + 1).toFloat();
+          
+          // Ejecutar el movimiento
+          calculateKinematics(target_vx, target_vy, target_w);
+        }
+      }
+    }
+};
+
 void setup() {
   Serial.begin(115200);
   Serial.println("OmniBot S3 - Iniciando sistema...");
@@ -51,7 +102,32 @@ void setup() {
   analogWrite(PIN_PWM_2, 0);
   analogWrite(PIN_PWM_3, 0);
   
-  Serial.println("Hardware inicializado. Esperando comandos...");
+  Serial.println("Hardware inicializado. Configurando BLE...");
+
+  // --- CONFIGURACIÓN BLE ---
+  BLEDevice::init("OmniBot-S3"); // Nombre visible en el Bluetooth
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new MyServerCallbacks());
+
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  
+  BLECharacteristic *pCharacteristic = pService->createCharacteristic(
+                                         CHARACTERISTIC_UUID,
+                                         BLECharacteristic::PROPERTY_READ |
+                                         BLECharacteristic::PROPERTY_WRITE |
+                                         BLECharacteristic::PROPERTY_NOTIFY
+                                       );
+
+  pCharacteristic->setCallbacks(new MyCallbacks());
+  pCharacteristic->addDescriptor(new BLE2902());
+
+  pService->start();
+  BLEAdvertising *pAdvertising = BLEDevice::getAdvertising();
+  pAdvertising->addServiceUUID(SERVICE_UUID);
+  pAdvertising->setScanResponse(true);
+  BLEDevice::startAdvertising();
+  
+  Serial.println("Servidor BLE encendido. ¡Listo para emparejar y recibir comandos!");
 }
 
 /**

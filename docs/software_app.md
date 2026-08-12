@@ -28,7 +28,16 @@ Flutter es ideal para este proyecto, ya que compila para Android e iOS, y existe
 *   `flutter_blue_plus`: Para buscar el ESP32, conectarse e interactuar con sus características BLE.
 *   `flutter_joystick` o similar: Para proveer la interfaz visual (UI) para el control en los ejes X e Y. Un control deslizante (slider) adicional puede manejar la rotación ($\omega$).
 
-### Arquitectura de la App:
-1.  **Pantalla de Escaneo (Scan Screen):** Busca dispositivos BLE cercanos. Filtra por el nombre asignado al robot (ej. "OmniBot-S3").
-2.  **Pantalla de Control (Control Screen):** Una vez conectado, muestra el Joystick y los controles.
-3.  **Bucle de Envío:** Un temporizador (Timer) o un listener en el Joystick que, cada 50ms (20Hz), lee los valores actuales del Joystick X, Y y el slider de rotación, los empaqueta y los envía mediante la característica BLE conectada.
+### Arquitectura de la App y Casos de Uso Avanzados:
+1.  **Conexión y Control Básico:**
+    *   **Escaneo BLE / Wi-Fi:** Búsqueda y conexión al ESP32.
+    *   **Control Remoto Local:** Joystick virtual para enviar vectores (Vx, Vy, W).
+2.  **Monitorización Remota (WebRTC):**
+    *   La app actúa como nodo usando **WebRTC**. Permite conectarse desde el exterior (vía 4G/Wi-Fi) usando otro teléfono u ordenador para ver la cámara en tiempo real con latencia ultrabaja y escuchar audio bidireccional.
+3.  **Inteligencia y Tracking (ML Kit / TFLite):**
+    *   Procesamiento de imágenes on-device para detectar rostros, personas o mascotas. 
+    *   La app calcula la desviación del objetivo respecto al centro de la imagen y envía comandos al ESP32 para que el robot gire y persiga al objetivo automáticamente.
+4.  **Mapeo y Navegación Autónoma (Visual SLAM):**
+    *   Uso de tecnologías de Realidad Aumentada (**ARCore** en Android / **ARKit** en iOS) para localizar el robot en el espacio y mapear la casa.
+    *   Permite marcar puntos de interés (Waypoints) como "Base de Carga".
+    *   El robot calcula rutas en el mapa virtual y se desplaza sorteando obstáculos gracias a la agilidad de las ruedas omnidireccionales.

@@ -19,3 +19,12 @@ Crear una plataforma robótica de bajo costo y fácil de ensamblar que sirva com
 
 ![Detalle cercano del prototipo v2](docs/images/robot_v2_close.jpg)
 
+## Hoja de Ruta (Fases de Desarrollo)
+
+El proyecto se construirá de forma iterativa:
+
+*   **Fase 1 (La base):** Firmware del ESP32 para movimiento de ruedas omnidireccionales + App Flutter básica con Joystick para control remoto (BLE o Local Wi-Fi).
+*   **Fase 2 (Telepresencia):** Integración de **WebRTC** en la app para transmitir el video de la cámara y audio, permitiendo conducción remota desde el exterior.
+*   **Fase 3 (Inteligencia Automática):** Uso de visión artificial (ML Kit / TensorFlow) para reconocer personas y mascotas, permitiendo tracking y seguimiento autónomo.
+*   **Fase 4 (Mapeo SLAM):** Integración de librerías AR (ARCore/ARKit) para mapeo espacial (Visual SLAM), creación de rutas y navegación 100% autónoma por la casa hasta la base de carga.
+

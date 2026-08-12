@@ -32,7 +32,7 @@ Para hacer el robot completamente autónomo en su recarga, añadimos estos módu
 | **(Opcional) Motores N20 con Encoder** | *Recomendado*. Más precisos y pequeños. Requieren ruedas compatibles. | 3 | $9 - $15 |
 | **Ruedas Omniwheels** | Ruedas omnidireccionales compatibles con los ejes de tus motores (ej. 48mm para motor TT). | 3 | $6 - $10 |
 | **Chasis Circular** | Base donde montar todo (Acrílico, MDF, o impresión 3D). | 1 | Variable |
-| **Soporte para Móvil** | Soporte genérico para sujetar el smartphone en la parte superior. | 1 | $2 - $5 |
+| **Soporte para Móvil (Horizontal)** | Soporte genérico para sujetar el smartphone en la parte superior. **Recomendado fuertemente en orientación horizontal (apaisada)** para bajar el centro de gravedad y maximizar el campo de visión de la cámara para telepresencia y mapeo (SLAM). | 1 | $2 - $5 |
 
 ## Diagrama de Alimentación y Carga (Lógico)
 

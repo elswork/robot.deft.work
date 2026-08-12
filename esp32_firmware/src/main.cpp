@@ -55,8 +55,43 @@ void setup() {
 }
 
 /**
+ * Controla un motor individual mapeando su velocidad a PWM y Dirección
+ * @param pwmPin Pin conectado al Enable (ENA/ENB) del L298N
+ * @param dir1Pin Pin conectado a IN1/IN3
+ * @param dir2Pin Pin conectado a IN2/IN4
+ * @param velocity Velocidad calculada (ej. -1.0 a 1.0)
+ */
+void setMotor(int pwmPin, int dir1Pin, int dir2Pin, float velocity) {
+  // 1. Mapear velocidad (asumiendo entrada máx aprox -1.5 a 1.5 dependiendo de los vectores)
+  // Multiplicamos por 255 para obtener un rango PWM (0-255)
+  int pwmValue = abs(velocity * 255);
+  
+  // Limitar el valor máximo a 255
+  if (pwmValue > 255) pwmValue = 255;
+
+  // 2. Controlar la dirección
+  if (velocity > 0.01) {
+    // Adelante
+    digitalWrite(dir1Pin, HIGH);
+    digitalWrite(dir2Pin, LOW);
+  } else if (velocity < -0.01) {
+    // Atrás
+    digitalWrite(dir1Pin, LOW);
+    digitalWrite(dir2Pin, HIGH);
+  } else {
+    // Detenido (Freno)
+    digitalWrite(dir1Pin, LOW);
+    digitalWrite(dir2Pin, LOW);
+    pwmValue = 0;
+  }
+
+  // 3. Aplicar potencia PWM
+  analogWrite(pwmPin, pwmValue);
+}
+
+/**
  * Función de Cinemática Inversa
- * Traduce velocidades (Vx, Vy, W) a velocidad individual de cada rueda.
+ * Traduce velocidades deseadas (Vx, Vy, W) a movimiento real en los motores.
  */
 void calculateKinematics(float vx, float vy, float w) {
   // Fórmulas para 3 omniwheels a 120 grados
@@ -64,7 +99,10 @@ void calculateKinematics(float vx, float vy, float w) {
   float v2 = -0.5 * vx - 0.866 * vy + w;
   float v3 =  1.0 * vx +   0.0 * vy + w;
 
-  // TODO: Implementar el mapeo a PWM y control de dirección (DIR1/DIR2)
+  // Enviar las velocidades a cada driver de motor
+  setMotor(PIN_PWM_1, PIN_DIR1_1, PIN_DIR2_1, v1);
+  setMotor(PIN_PWM_2, PIN_DIR1_2, PIN_DIR2_2, v2);
+  setMotor(PIN_PWM_3, PIN_DIR1_3, PIN_DIR2_3, v3);
 }
 
 void loop() {

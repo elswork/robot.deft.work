@@ -19,6 +19,12 @@ Crear una plataforma robótica de bajo costo y fácil de ensamblar que sirva com
 
 ![Detalle cercano del prototipo v2](docs/images/robot_v2_close.jpg)
 
+### Diseño 3D del Chasis para Imprimir
+
+![Render del Chasis en 3D](docs/images/chasis_render.png)
+
+El archivo `.stl` para imprimirlo tú mismo está disponible en la carpeta `3d_models/`.
+
 ## Hoja de Ruta (Fases de Desarrollo)
 
 El proyecto se construirá de forma iterativa:

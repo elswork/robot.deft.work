@@ -12,6 +12,8 @@ Este documento detalla los componentes necesarios para construir el robot de for
 | **Baterías 18650** | Baterías de iones de litio (3.7V nominal). Usaremos 2 en serie (7.4V) que es perfecto para peso y potencia. | 2 | $6 - $10 |
 | **Portapilas 18650** | Soporte para conectar las 2 baterías en serie (2S). | 1 | $1 |
 | **Interruptor** | Para encendido y apagado general del robot. | 1 | $1 |
+| **Módulo Step-Down USB (Nuevo)** | Módulo DC-DC que baja los 7.4V de las baterías a 5V con salida USB hembra (soporta 2A/3A). Dedicado a cargar el móvil. | 1 | $2 - $3 |
+| **Cable USB Flat / Acodado** | Cable corto, plano (flat) o con conector a 90 grados (acodado) para conectar el módulo USB al smartphone sin que estorbe físicamente. | 1 | $3 - $5 |
 
 ## Sistema de Carga Inalámbrica (Nuevo)
 
@@ -42,9 +44,12 @@ Para hacer el robot completamente autónomo en su recarga, añadimos estos módu
 **Circuito de Potencia del Robot:**
 1.  **Baterías (7.4V nominal)** -> Conectadas a través de un **Interruptor** a:
     *   Entrada de potencia (12V/VCC) de los Drivers L298N (para alimentar motores).
-    *   Entrada IN+ del regulador LM2596.
+    *   Entrada IN+ del regulador LM2596 (para el ESP32).
+    *   Entrada IN+ del **Módulo Step-Down USB** (para el Móvil).
 2.  **LM2596 (Salida ajustada a 5V)** -> Conectado a:
     *   Pin VIN o 5V del ESP32-S3.
-3.  **ESP32-S3** -> Sus pines de tierra (GND) unidos a la tierra común.
+3.  **Módulo Step-Down USB (Salida 5V)** -> Conectado a:
+    *   Smartphone (vía el cable flat).
+4.  **ESP32-S3** -> Sus pines de tierra (GND) unidos a la tierra común.
 
 *Nota: Es crucial unir todas las tierras (GND) del sistema: baterías, ESP32, L298N y LM2596.*

@@ -27,4 +27,5 @@ El proyecto se construirá de forma iterativa:
 *   **Fase 2 (Telepresencia):** Integración de **WebRTC** en la app para transmitir el video de la cámara y audio, permitiendo conducción remota desde el exterior.
 *   **Fase 3 (Inteligencia Automática):** Uso de visión artificial (ML Kit / TensorFlow) para reconocer personas y mascotas, permitiendo tracking y seguimiento autónomo.
 *   **Fase 4 (Mapeo SLAM):** Integración de librerías AR (ARCore/ARKit) para mapeo espacial (Visual SLAM), creación de rutas y navegación 100% autónoma por la casa hasta la base de carga.
+*   **Fase 5 (Asistente e Interacción):** Integración de LLMs, síntesis de voz, reconocimiento de audio y protocolos de comunicación nativos para emergencias y charla bidireccional.
 

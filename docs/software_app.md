@@ -41,3 +41,7 @@ Flutter es ideal para este proyecto, ya que compila para Android e iOS, y existe
     *   Uso de tecnologías de Realidad Aumentada (**ARCore** en Android / **ARKit** en iOS) para localizar el robot en el espacio y mapear la casa.
     *   Permite marcar puntos de interés (Waypoints) como "Base de Carga".
     *   El robot calcula rutas en el mapa virtual y se desplaza sorteando obstáculos gracias a la agilidad de las ruedas omnidireccionales.
+5.  **Interacción por Voz, Asistente de IA y Emergencias:**
+    *   **Comunicación Natural:** Integración de STT (Speech-to-Text) y TTS (Text-to-Speech) junto con un LLM (como Gemini/ChatGPT API) para conversar fluidamente con personas.
+    *   **Interacción Animal:** Reproducción de comandos de audio pregrabados (la voz del dueño) o sonidos específicos para interactuar con mascotas.
+    *   **Protocolo de Emergencia:** Si el robot detecta una anomalía (ej. una persona mayor en el suelo mediante CV, ruidos fuertes, o petición de ayuda por voz), la app Flutter usa la API nativa de llamadas del teléfono (`tel:`) o integraciones como Twilio/WhatsApp para llamar automáticamente a un familiar o a servicios de emergencia.

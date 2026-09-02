@@ -6,7 +6,7 @@ Este documento detalla los componentes necesarios para construir el robot de for
 
 | Componente | Descripción | Cantidad | Precio Aprox. |
 | :--- | :--- | :--- | :--- |
-| **ESP32-S3** | Placa de desarrollo microcontrolador (WROOM o NodeMCU). Ofrece Wi-Fi, BLE y suficientes pines I/O. | 1 | $5 - $8 |
+| **Raspberry Pi Pico 2 W** | Placa microcontrolador con chip RP2350. Ofrece Wi-Fi, BLE y bloques PIO para control de motores ultra-preciso. | 1 | $7 - $10 |
 | **Driver de Motor L298N** | Controlador dual de puente H. Necesitaremos 2 módulos (usaremos 3 canales de los 4 disponibles) para controlar 3 motores DC. | 2 | $3 - $5 |
 | **Módulo LM2596** | Regulador de voltaje Step-Down. Para bajar el voltaje de las baterías a 5V seguros para el ESP32. | 1 | $1 - $2 |
 | **Baterías 18650** | Baterías de iones de litio (3.7V nominal). Usaremos 2 en serie (7.4V) que es perfecto para peso y potencia. | 2 | $6 - $10 |
@@ -28,8 +28,7 @@ Para hacer el robot completamente autónomo en su recarga, añadimos estos módu
 
 | Componente | Descripción | Cantidad | Precio Aprox. |
 | :--- | :--- | :--- | :--- |
-| **Motores TT** (Yellow Motors) | Motores DC con reductora, muy económicos. Opción económica. | 3 | $3 - $5 |
-| **(Opcional) Motores N20 con Encoder** | *Recomendado*. Más precisos y pequeños. Requieren ruedas compatibles. | 3 | $9 - $15 |
+| **Motores con Encoder (Ej. N20 o JGA25)** | **Requerido para aprovechar PIO.** Motores DC con *encoder de cuadratura* (efecto Hall o discos ópticos). Esenciales para que la Pico 2 W pueda leer su posición y velocidad exactas por hardware sin bloquear el procesador. | 3 | $15 - $25 |
 | **Ruedas Omniwheels** | Ruedas omnidireccionales compatibles con los ejes de tus motores (ej. 48mm para motor TT). | 3 | $6 - $10 |
 | **Chasis Circular** | Base donde montar todo (Acrílico, MDF, o impresión 3D). | 1 | Variable |
 | **Soporte para Móvil (Horizontal)** | Soporte genérico para sujetar el smartphone en la parte superior. **Recomendado fuertemente en orientación horizontal (apaisada)** para bajar el centro de gravedad y maximizar el campo de visión de la cámara para telepresencia y mapeo (SLAM). | 1 | $2 - $5 |
@@ -44,12 +43,12 @@ Para hacer el robot completamente autónomo en su recarga, añadimos estos módu
 **Circuito de Potencia del Robot:**
 1.  **Baterías (7.4V nominal)** -> Conectadas a través de un **Interruptor** a:
     *   Entrada de potencia (12V/VCC) de los Drivers L298N (para alimentar motores).
-    *   Entrada IN+ del regulador LM2596 (para el ESP32).
+    *   Entrada IN+ del regulador LM2596 (para la Pico 2 W).
     *   Entrada IN+ del **Módulo Step-Down USB** (para el Móvil).
 2.  **LM2596 (Salida ajustada a 5V)** -> Conectado a:
-    *   Pin VIN o 5V del ESP32-S3.
+    *   Pin VSYS de la Raspberry Pi Pico 2 W.
 3.  **Módulo Step-Down USB (Salida 5V)** -> Conectado a:
     *   Smartphone (vía el cable flat).
-4.  **ESP32-S3** -> Sus pines de tierra (GND) unidos a la tierra común.
+4.  **Raspberry Pi Pico 2 W** -> Sus pines de tierra (GND) unidos a la tierra común.
 
-*Nota: Es crucial unir todas las tierras (GND) del sistema: baterías, ESP32, L298N y LM2596.*
+*Nota: Es crucial unir todas las tierras (GND) del sistema: baterías, Pico 2 W, L298N y LM2596.*

@@ -1,14 +1,14 @@
 # Software y Arquitectura (App + Firmware)
 
-El sistema de software consta de dos partes principales: El firmware embebido en el robot (ESP32-S3) y la aplicación de control en el smartphone (Flutter).
+El sistema de software consta de dos partes principales: El firmware embebido en el robot (Raspberry Pi Pico 2 W) y la aplicación de control en el smartphone (Flutter).
 
-## 1. Firmware (ESP32-S3)
+## 1. Firmware (Raspberry Pi Pico 2 W)
 
-El ESP32-S3 será programado idealmente usando **Arduino IDE** o **PlatformIO** por su facilidad para manejar librerías, aunque ESP-IDF es otra opción más profesional.
+La Raspberry Pi Pico 2 W será programada idealmente usando **MicroPython** o el **C/C++ SDK** oficial. Se aprovecharán los bloques PIO para un control eficiente.
 
 ### Tareas Principales del Firmware:
-1.  **Inicialización de Comunicaciones:** Iniciar un servidor BLE (Bluetooth Low Energy) con un Servicio y una Característica (Characteristic) que acepte escrituras (Write).
-2.  **Inicialización de Hardware:** Configurar 6 pines del ESP32 como salidas PWM (2 pines para controlar dirección/velocidad por cada uno de los 3 motores usando el L298N).
+1.  **Inicialización de Comunicaciones:** Iniciar servidor BLE o socket Wi-Fi que acepte comandos.
+2.  **Inicialización de Hardware:** Configurar pines de la Pico 2 W (usando PWM o PIO) para controlar dirección/velocidad por cada uno de los 3 motores usando el L298N.
 3.  **Bucle de Recepción (Loop):** Escuchar paquetes de datos entrantes desde el móvil.
 4.  **Procesamiento:** Decodificar el comando (ej. cadena de texto `X,Y,W` o paquete binario).
 5.  **Cinemática:** Aplicar las fórmulas para calcular la velocidad individual de las 3 ruedas.
@@ -18,25 +18,25 @@ El ESP32-S3 será programado idealmente usando **Arduino IDE** o **PlatformIO** 
 El móvil envía un string empaquetado repetidamente (ej. a 20 Hz):
 `"<Vx>,<Vy>,<W>"`
 Ejemplo: `0.5,1.0,0.0` (Movimiento diagonal hacia adelante).
-El ESP32 parsea este string, extrae los flotantes, y ejecuta el control.
+La Pico 2 W parsea este string, extrae los flotantes, y ejecuta el control.
 
 ## 2. Aplicación Móvil (Flutter)
 
 Flutter es ideal para este proyecto, ya que compila para Android e iOS, y existen paquetes sólidos para BLE.
 
 ### Paquetes Clave:
-*   `flutter_blue_plus`: Para buscar el ESP32, conectarse e interactuar con sus características BLE.
+*   `flutter_blue_plus`: Para buscar la Pico 2 W, conectarse e interactuar con sus características BLE.
 *   `flutter_joystick` o similar: Para proveer la interfaz visual (UI) para el control en los ejes X e Y. Un control deslizante (slider) adicional puede manejar la rotación ($\omega$).
 
 ### Arquitectura de la App y Casos de Uso Avanzados:
 1.  **Conexión y Control Básico:**
-    *   **Escaneo BLE / Wi-Fi:** Búsqueda y conexión al ESP32.
+    *   **Escaneo BLE / Wi-Fi:** Búsqueda y conexión a la Pico 2 W.
     *   **Control Remoto Local:** Joystick virtual para enviar vectores (Vx, Vy, W).
 2.  **Monitorización Remota (WebRTC):**
     *   La app actúa como nodo usando **WebRTC**. Permite conectarse desde el exterior (vía 4G/Wi-Fi) usando otro teléfono u ordenador para ver la cámara en tiempo real con latencia ultrabaja y escuchar audio bidireccional.
 3.  **Inteligencia y Tracking (ML Kit / TFLite):**
     *   Procesamiento de imágenes on-device para detectar rostros, personas o mascotas. 
-    *   La app calcula la desviación del objetivo respecto al centro de la imagen y envía comandos al ESP32 para que el robot gire y persiga al objetivo automáticamente.
+    *   La app calcula la desviación del objetivo respecto al centro de la imagen y envía comandos a la Pico 2 W para que el robot gire y persiga al objetivo automáticamente.
 4.  **Mapeo y Navegación Autónoma (Visual SLAM):**
     *   Uso de tecnologías de Realidad Aumentada (**ARCore** en Android / **ARKit** en iOS) para localizar el robot en el espacio y mapear la casa.
     *   Permite marcar puntos de interés (Waypoints) como "Base de Carga".

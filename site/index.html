@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>Robot Omniwheel · Pico 2 W + Smartphone DIY</title>
+  <meta name="description" content="Plataforma robótica DIY open-source de 3 ruedas omnidireccionales con Raspberry Pi Pico 2 W, chasis imprimible 3D y smartphone reciclado." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot"></span>
+        <span>OMNI<span class="accent">PICO</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#simulador">Cinemática</a>
+        <a href="#galeria">Evolución</a>
+        <a href="#hardware">BOM</a>
+        <a href="#arquitectura">Energía</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <a class="btn btn-sm btn-outline" href="https://github.com/elswork/robot.deft.work" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">OPEN-SOURCE · DIY · TELEVIGILANCIA</div>
+          <h1>Un robot holonómico de 3 ruedas con alma de <span class="grad">Pico 2 W</span></h1>
+          <p class="lead">
+            Plataforma robótica de ultra-bajo coste que reutiliza un smartphone como ojos, cámara WebRTC y cerebro de IA, mientras una <strong>Raspberry Pi Pico 2 W</strong> mueve el chasis omnidireccional imprimible en 3D.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#simulador">Probar simulador</a>
+            <a class="btn btn-outline" href="downloads/chasis_base.stl" download>Descargar STL</a>
+            <a class="btn btn-ghost" href="downloads/chasis_base.scad" download>OpenSCAD</a>
+          </div>
+          <div class="specs-strip">
+            <div><strong>RP2350</strong><span>Pico 2 W · PIO</span></div>
+            <div><strong>3× 120°</strong><span>Omniwheels</span></div>
+            <div><strong>2S 18650</strong><span>7.4V + Carga Qi</span></div>
+            <div><strong>~$49–77</strong><span>Coste estimado</span></div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="frame-glow">
+            <img src="images/robot_v3_hamburger.jpg" alt="Prototipo v3 diseño hamburguesa de dos pisos" />
+            <div class="frame-caption">
+              <span class="dot-live"></span>
+              <span>Diseño V3 «Hamburguesa» · 2 pisos + móvil horizontal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULADOR DE CINEMATICA -->
+    <section id="simulador" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">SIMULADOR INTERACTIVO</div>
+          <h2>Cinemática holonómica en vivo</h2>
+          <p>Arrastra el joystick virtual y ajusta la rotación <code>ω</code> para ver cómo las fórmulas reales de <code>docs/cinematica.md</code> calculan el giro de cada rueda y el paquete BLE enviado a la Pico 2 W.</p>
+        </div>
+
+        <div class="sim-layout">
+          <div class="card sim-canvas-card">
+            <canvas id="omniCanvas" width="460" height="400" aria-label="Diagrama animado de las 3 ruedas omnidireccionales"></canvas>
+            <div class="sim-hint">Vista superior · 3 ruedas a 120° (30°, 150°, 270°)</div>
+          </div>
+
+          <div class="card sim-controls-card">
+            <div class="joystick-row">
+              <div class="joystick-wrap">
+                <div id="joystick" class="joystick" aria-label="Joystick de traslación Vx Vy">
+                  <div class="joy-cross-h"></div>
+                  <div class="joy-cross-v"></div>
+                  <div id="joyKnob" class="joy-knob"></div>
+                </div>
+                <div class="joy-label">Traslación (Vx, Vy)</div>
+              </div>
+
+              <div class="rot-wrap">
+                <label for="rotSlider">Rotación ω <strong id="rotVal">0.00</strong></label>
+                <input type="range" id="rotSlider" min="-1" max="1" step="0.05" value="0" />
+                <div class="preset-btns">
+                  <button class="chip" data-preset="0,1,0">↑ Adelante</button>
+                  <button class="chip" data-preset="1,0,0">→ Lateral</button>
+                  <button class="chip" data-preset="0.7,0.7,0">↗ Diagonal</button>
+                  <button class="chip" data-preset="0,0,0.8">↻ Girar</button>
+                  <button class="chip" data-preset="0,0,0">■ Parar</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="wheel-readouts">
+              <div class="readout">
+                <div class="r-head"><span>Rueda 1 · 30°</span><strong id="w1Val">0.00</strong></div>
+                <div class="r-bar"><div id="w1Bar" class="r-fill"></div></div>
+              </div>
+              <div class="readout">
+                <div class="r-head"><span>Rueda 2 · 150°</span><strong id="w2Val">0.00</strong></div>
+                <div class="r-bar"><div id="w2Bar" class="r-fill"></div></div>
+              </div>
+              <div class="readout">
+                <div class="r-head"><span>Rueda 3 · 270°</span><strong id="w3Val">0.00</strong></div>
+                <div class="r-bar"><div id="w3Bar" class="r-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="packet-box">
+              <span class="packet-label">PAQUETE BLE · 20 Hz</span>
+              <code id="blePacket">"0.00,0.00,0.00"</code>
+            </div>
+
+            <pre class="formula"><code>v1 = -0.5 · Vx + 0.866 · Vy + W
+v2 = -0.5 · Vx - 0.866 · Vy + W
+v3 =  1.0 · Vx + 0.0   · Vy + W</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERIA / EVOLUCION -->
+    <section id="galeria" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">DEL CONCEPTO AL CHASIS 3D</div>
+          <h2>Evolución del prototipo</h2>
+          <p>Desde el primer prototipo hasta la arquitectura de dos pisos en «hamburguesa» y el chasis imprimible en OpenSCAD.</p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="g-card g-featured" data-img="images/robot_v3_hamburger.jpg" data-cap="V3 «Hamburguesa»: 2 pisos con pilares, cables ocultos y smartphone horizontal inclinado para SLAM.">
+            <img src="images/robot_v3_hamburger.jpg" alt="Robot V3 diseño hamburguesa" loading="lazy" />
+            <figcaption><strong>V3 · Hamburguesa</strong><span>Diseño final de 2 pisos</span></figcaption>
+          </figure>
+          <figure class="g-card" data-img="images/robot_v2_overview.jpg" data-cap="V2 Vista general: evolución de la distribución de electrónica y soporte.">
+            <img src="images/robot_v2_overview.jpg" alt="Robot V2 vista general" loading="lazy" />
+            <figcaption><strong>V2 · Vista general</strong><span>Layout intermedio</span></figcaption>
+          </figure>
+          <figure class="g-card" data-img="images/robot_v2_close.jpg" data-cap="V2 Detalle: disposición compacta de baterías y controladores.">
+            <img src="images/robot_v2_close.jpg" alt="Robot V2 detalle" loading="lazy" />
+            <figcaption><strong>V2 · Detalle</strong><span>Integración cercana</span></figcaption>
+          </figure>
+          <figure class="g-card" data-img="images/robot_prototype_overview.jpg" data-cap="V1 Prototipo inicial: validación conceptual de las 3 ruedas omnidireccionales.">
+            <img src="images/robot_prototype_overview.jpg" alt="Prototipo V1 vista general" loading="lazy" />
+            <figcaption><strong>V1 · Prototipo</strong><span>Primera iteración</span></figcaption>
+          </figure>
+          <figure class="g-card" data-img="images/robot_prototype_close.jpg" data-cap="V1 Detalle de montaje: pruebas de agarre y transmisión.">
+            <img src="images/robot_prototype_close.jpg" alt="Prototipo V1 detalle" loading="lazy" />
+            <figcaption><strong>V1 · Detalle</strong><span>Montaje inicial</span></figcaption>
+          </figure>
+          <figure class="g-card g-render" data-img="images/chasis_render.png" data-cap="Render 3D del chasis imprimible (chasis_base.scad / chasis_base.stl).">
+            <img src="images/chasis_render.png" alt="Render 3D del chasis en OpenSCAD" loading="lazy" />
+            <figcaption><strong>Chasis 3D</strong><span>OpenSCAD · STL listo</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARDWARE BOM -->
+    <section id="hardware" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">LISTA DE MATERIALES</div>
+          <h2>Hardware &amp; BOM</h2>
+          <p>Componentes accesibles, fáciles de conseguir y pensados para mantener el coste total por debajo de un robot comercial básico.</p>
+        </div>
+
+        <div class="bom-filters" id="bomFilters">
+          <button class="chip active" data-cat="all">Todo</button>
+          <button class="chip" data-cat="electronica">Electrónica</button>
+          <button class="chip" data-cat="carga">Carga Qi</button>
+          <button class="chip" data-cat="mecanica">Mecánica</button>
+        </div>
+
+        <div class="table-wrap card">
+          <table class="bom-table">
+            <thead>
+              <tr>
+                <th>Componente</th>
+                <th>Función</th>
+                <th>Cant.</th>
+                <th>Precio aprox.</th>
+              </tr>
+            </thead>
+            <tbody id="bomBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARQUITECTURA DE ENERGIA -->
+    <section id="arquitectura" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">ENERGÍA &amp; COMUNICACIONES</div>
+          <h2>Flujo de potencia y recarga Qi</h2>
+          <p>Dos ramas separadas a partir del pack 2S 18650 (7.4V nominales) para aislar los picos de los motores de la lógica y del móvil.</p>
+        </div>
+
+        <div class="flow-grid">
+          <div class="card flow-card">
+            <div class="flow-tag">CIRCUITO DE CARGA</div>
+            <ol class="flow-steps">
+              <li><span>1</span><div><strong>Bobina Receptora Qi</strong><p>Recibe energía de una base estándar y entrega 5V (1A–2A).</p></div></li>
+              <li><span>2</span><div><strong>Módulo Boost 2S (5V → 8.4V)</strong><p>Eleva y regula la carga para el pack en serie.</p></div></li>
+              <li><span>3</span><div><strong>2× Baterías 18650 (2S)</strong><p>7.4V nominales · GND común con toda la electrónica.</p></div></li>
+            </ol>
+          </div>
+          <div class="card flow-card">
+            <div class="flow-tag flow-tag-cyan">CIRCUITO DE POTENCIA</div>
+            <ol class="flow-steps">
+              <li><span>1</span><div><strong>Drivers L298N (×2)</strong><p>Alimentación directa de 7.4V tras interruptor general para los 3 motores.</p></div></li>
+              <li><span>2</span><div><strong>LM2596 → 5V (VSYS)</strong><p>Alimenta la Raspberry Pi Pico 2 W de forma estable.</p></div></li>
+              <li><span>3</span><div><strong>Step-Down USB 5V (2A/3A)</strong><p>Cable plano/acodado dedicado para mantener cargado el smartphone.</p></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="eyebrow">HOJA DE RUTA</div>
+          <h2>Cinco fases iterativas</h2>
+        </div>
+
+        <div class="timeline">
+          <article class="step">
+            <span class="step-num">01</span>
+            <div><h3>Base de control</h3><p>Firmware Pico 2 W con PWM/PIO para las 3 omniwheels + app Flutter con joystick por BLE o Wi-Fi local.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-num">02</span>
+            <div><h3>Telepresencia WebRTC</h3><p>Vídeo y audio bidireccional de baja latencia para conducir el robot desde fuera de casa.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-num">03</span>
+            <div><h3>Visión &amp; seguimiento</h3><p>ML Kit / TFLite en el propio móvil para detectar personas y mascotas y orientar el chasis automáticamente.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-num">04</span>
+            <div><h3>Visual SLAM autónomo</h3><p>ARCore / ARKit para mapear la vivienda, definir waypoints y volver solo a la base Qi.</p></div>
+          </article>
+          <article class="step">
+            <span class="step-num">05</span>
+            <div><h3>Asistente IA &amp; emergencias</h3><p>STT/TTS con LLMs para conversar y alertas nativas (<code>tel:</code> / Twilio / WhatsApp) ante anomalías.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>OMNIPICO · robot.deft.work</strong>
+        <p>Proyecto abierto bajo repositorio público en GitHub.</p>
+      </div>
+      <div class="footer-links">
+        <a href="downloads/chasis_base.stl" download>STL chasis</a>
+        <a href="downloads/chasis_base.scad" download>OpenSCAD</a>
+        <a href="https://github.com/elswork/robot.deft.work" target="_blank" rel="noopener">Repositorio ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Vista ampliada">
+    <button id="lbClose" class="lb-close" aria-label="Cerrar">&times;</button>
+    <img id="lbImg" src="" alt="" />
+    <p id="lbCap"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
